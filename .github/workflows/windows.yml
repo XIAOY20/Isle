@@ -18,3 +18,38 @@ jobs:
         run: ./Build.ps1 -Test
       - name: Build Windows executable
         run: ./Build.ps1 -Repository ''
+
+  portable-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'XIAOY20/Isle' && contains(github.event.head_commit.message, '[isle-portable-024]')
+    needs: build
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build portable package
+        run: |
+          cargo fetch --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./Build.ps1 -Repository ''
+          $stage = Join-Path $env:RUNNER_TEMP 'isle-portable'
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $source = Join-Path $env:RUNNER_TEMP 'isle-source.zip'
+          git archive --format=zip --prefix=source/ --output=$source HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive -LiteralPath $source -DestinationPath $stage
+          Copy-Item target/release/Isle.exe,LICENSE,THIRD-PARTY.txt -Destination $stage
+          Copy-Item -LiteralPath licenses -Destination $stage -Recurse
+          Copy-Item -LiteralPath docs/portable.md -Destination (Join-Path $stage '开始使用.md')
+          $zip = Join-Path $env:RUNNER_TEMP 'Isle-0.2.4-windows-x64-portable.zip'
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Isle-0.2.4-windows-x64-portable.zip" | Set-Content -Encoding ascii (Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt')
+          $env:ISLE_ASSET = $zip
+          "ISLE_ASSET=$zip" >> $env:GITHUB_ENV
+      - name: Publish preview without replacing the existing upgrade feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.2.4-portable $env:ISLE_ASSET (Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt') --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease --latest=false --title '岚屿 0.2.4 · 开源便携预览' --notes-file docs/portable.md
+          exit $LASTEXITCODE
