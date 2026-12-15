@@ -2,7 +2,7 @@
 
 **A lightweight Windows desktop utility with a glass dock, app launcher, desktop clock and optional taskbar styling.**
 
-[简体中文](README.md) · [Build from source](CONTRIBUTING.md#build-from-source) · [Report an issue](https://github.com/XIAOY20/Isle/issues/new/choose)
+[Windows x64 portable preview](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable) · [简体中文](README.md) · [Build from source](CONTRIBUTING.md#build-from-source) · [Report an issue](https://github.com/XIAOY20/Isle/issues/new/choose)
 
 ![Isle desktop and component preview](docs/images/overview.jpg)
 
@@ -18,6 +18,6 @@ Keep your wallpaper and turn on only what you use. Isle is written in Rust with 
 
 ![Isle clock settings and skin preview](docs/images/clock.jpg)
 
-The initial open-source release is source-first. Build on Windows x64 using the [build guide](CONTRIBUTING.md#build-from-source). Old Releases ZIPs are upgrades for existing installations, not first-time installers. Windows 10 x64 was tested; Windows 11 x64 is a target that still needs a physical-machine smoke test. The app UI is currently Simplified Chinese. On first run, choose **启用桌面** to apply your settings; closing the panel leaves Isle in the tray.
+For a first run, download the [Windows x64 portable preview](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable), verify the checksum and extract it, then launch `Isle.exe`. The preview is unsigned and does not bundle optional taskbar components. You can also use the [build guide](CONTRIBUTING.md#build-from-source). Old Releases ZIPs are upgrade-only. Windows 10 x64 was tested; Windows 11 x64 is a target that still needs a physical-machine smoke test. The app UI is currently Simplified Chinese. On first run, choose **启用桌面** to apply your settings; closing the panel leaves Isle in the tray.
 
-Source is [GPL-3.0-only](LICENSE). See [third-party notices](THIRD-PARTY.txt), [security reporting](SECURITY.md), and the [contribution guide](CONTRIBUTING.md). If Isle replaces a utility you used to keep running, a Star helps others discover it.
+Source is [GPL-3.0-only](LICENSE). See [third-party notices](THIRD-PARTY.txt), [security reporting](SECURITY.md), the [contribution guide](CONTRIBUTING.md), and the [accessibility statement](ACCESSIBILITY.md). If Isle replaces a utility you used to keep running, a Star helps others discover it.

@@ -2,7 +2,7 @@
 
 **一个轻量的 Windows 桌面工具，把快捷栏、应用库、桌面时钟和任务栏样式放在一起。**
 
-[English](README.en.md) · [从源码构建](CONTRIBUTING.md#从源码构建) · [反馈问题](https://github.com/XIAOY20/Isle/issues/new/choose) · [已有用户升级](docs/upgrade.md)
+[下载 Windows x64 便携预览](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable) · [English](README.en.md) · [从源码构建](CONTRIBUTING.md#从源码构建) · [反馈问题](https://github.com/XIAOY20/Isle/issues/new/choose) · [已有用户升级](docs/upgrade.md)
 
 ![岚屿桌面总览：设置面板与桌面组件预览](docs/images/overview.jpg)
 
@@ -28,7 +28,7 @@
 
 ## 怎么开始
 
-- **首次使用：** 当前首发以可构建源码为主。按[构建步骤](CONTRIBUTING.md#从源码构建)生成 Windows x64 程序。不要把 [Releases](https://github.com/XIAOY20/Isle/releases) 里的旧升级 ZIP 当成首装包。
+- **首次使用：** 下载 [Windows x64 便携预览](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable)，核对校验值后解压，打开 `Isle.exe`。无需安装器；它未签名，不附带可选任务栏组件。也可以[从源码构建](CONTRIBUTING.md#从源码构建)。别用旧升级 ZIP 首装。
 - **启动后：** 首次进入预览，不改动壁纸。打开「应用库 → 一键扫描」，把常用应用固定到快捷栏；配置时钟后点「启用桌面」。关窗口会收进托盘；在托盘可以暂停或退出。
 - **兼容性：** Windows 10 x64 已实测；Windows 11 x64 是目标平台，本次首发未在 Win11 真机验收。玻璃效果受系统设置影响，不支持模糊时仍会保留透明底色与高光。
 
@@ -38,6 +38,6 @@
 
 ## 参与和许可
 
-欢迎报告问题、提交小改动或分享自己的时钟皮肤。请先看[贡献指南](CONTRIBUTING.md)和[社区行为准则](CODE_OF_CONDUCT.md)，不要在截图、日志或路径里带上个人信息。源码采用 [GPL-3.0-only](LICENSE)，第三方组件和依赖见[许可说明](THIRD-PARTY.txt)。
+欢迎报告问题、提交小改动或分享自己的时钟皮肤。请先看[贡献指南](CONTRIBUTING.md)、[社区行为准则](CODE_OF_CONDUCT.md)和[无障碍说明](ACCESSIBILITY.md)，不要在截图、日志或路径里带上个人信息。源码采用 [GPL-3.0-only](LICENSE)，第三方组件和依赖见[许可说明](THIRD-PARTY.txt)。
 
 如果岚屿帮你少开了一个常驻工具，欢迎点个 **Star**。更欢迎告诉我们：哪一项值得留在你的桌面上？
