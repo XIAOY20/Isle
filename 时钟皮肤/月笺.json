@@ -1,0 +1,10 @@
+{
+  "isleClock": 1,
+  "name": "月笺",
+  "layers": [
+    { "type": "weekday", "rect": [14, 0, 432, 102], "font": "script", "size": 112, "color": "#FFE2B6", "opacity": 50 },
+    { "type": "time", "rect": [6, 48, 448, 78], "font": "serif", "size": 76 },
+    { "type": "date", "rect": [10, 125, 440, 30], "size": 17 },
+    { "type": "stats", "rect": [10, 155, 440, 25], "size": 14 }
+  ]
+}

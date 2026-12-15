@@ -1,0 +1,57 @@
+{
+  "isleClock": 1,
+  "name": "山月",
+  "layers": [
+    {
+      "type": "text",
+      "rect": [
+        199,
+        7,
+        112,
+        112
+      ],
+      "size": 180,
+      "font": "岚墨.ttf",
+      "opacity": 19,
+      "text": "E"
+    },
+    {
+      "type": "text",
+      "rect": [
+        16,
+        52,
+        428,
+        97
+      ],
+      "size": 180,
+      "font": "岚墨.ttf",
+      "opacity": 18,
+      "text": "B"
+    },
+    {
+      "type": "text",
+      "rect": [
+        121,
+        24,
+        206,
+        97
+      ],
+      "size": 180,
+      "font": "岚墨.ttf",
+      "opacity": 95,
+      "text": "D"
+    },
+    {
+      "type": "time",
+      "rect": [
+        138,
+        134,
+        184,
+        37
+      ],
+      "size": 26,
+      "font": "serif",
+      "opacity": 95
+    }
+  ]
+}

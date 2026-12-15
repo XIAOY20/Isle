@@ -1,0 +1,37 @@
+[package]
+name = "isle"
+version = "0.2.4"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[features]
+standalone-bar = []
+
+[[bin]]
+name = "Isle"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "=1.0.149", default-features = false, features = ["std"] }
+windows-sys = { version = "=0.61.2", features = [
+  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus", "Win32_Graphics_Dwm",
+  "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_HiDpi", "Win32_UI_Accessibility", "Win32_UI_Controls_Dialogs", "Win32_Globalization", "Win32_Security",
+  "Win32_System_SystemInformation", "Win32_System_Time", "Win32_System_Threading",
+  "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Environment", "Win32_System_Registry",
+  "Win32_Security_Authorization", "Win32_Security_Authentication_Identity", "Win32_System_Variant", "Win32_System_Ole",
+  "Win32_System_LibraryLoader", "Win32_Storage_FileSystem", "Win32_Storage_Xps", "Win32_Security_Cryptography",
+  "Win32_Networking_WinHttp"
+] }
+
+[profile.release]
+opt-level = "s"
+codegen-units = 1
+lto = "thin"
+strip = "symbols"
+panic = "abort"
+
+[profile.dev]
+debug = 0
+incremental = false

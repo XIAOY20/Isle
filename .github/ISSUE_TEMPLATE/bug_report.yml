@@ -1,0 +1,22 @@
+name: 缺陷报告 / Bug report
+description: 报告可复现的岚屿问题
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: 岚屿版本、Windows 版本与缩放
+      placeholder: 0.2.4；Windows 10 22H2；125%；单屏
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤、预期、实际情况
+      description: 说明从哪个界面开始；截图和日志请先脱敏。
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 相关环境
+      description: 如果涉及 Dock 或任务栏，可注明多屏、是否有其他桌面美化工具。

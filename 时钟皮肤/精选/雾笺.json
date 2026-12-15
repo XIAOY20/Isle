@@ -1,0 +1,41 @@
+{
+  "isleClock": 1,
+  "name": "雾笺",
+  "layers": [
+    {
+      "type": "weekday",
+      "rect": [
+        33,
+        13,
+        394,
+        134
+      ],
+      "size": 117,
+      "font": "script",
+      "opacity": 39
+    },
+    {
+      "type": "time",
+      "rect": [
+        82,
+        59,
+        296,
+        60
+      ],
+      "size": 51,
+      "font": "sans",
+      "opacity": 98
+    },
+    {
+      "type": "date",
+      "rect": [
+        54,
+        116,
+        352,
+        28
+      ],
+      "size": 15,
+      "opacity": 89
+    }
+  ]
+}

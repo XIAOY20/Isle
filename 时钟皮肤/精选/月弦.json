@@ -1,0 +1,57 @@
+{
+  "isleClock": 1,
+  "name": "月弦",
+  "layers": [
+    {
+      "type": "text",
+      "rect": [
+        65,
+        13,
+        105,
+        129
+      ],
+      "size": 180,
+      "font": "岚墨.ttf",
+      "opacity": 76,
+      "text": "F"
+    },
+    {
+      "type": "text",
+      "rect": [
+        39,
+        12,
+        382,
+        127
+      ],
+      "size": 180,
+      "font": "岚墨.ttf",
+      "opacity": 60,
+      "text": "G"
+    },
+    {
+      "type": "text",
+      "rect": [
+        115,
+        25,
+        254,
+        118
+      ],
+      "size": 65,
+      "font": "script",
+      "opacity": 95,
+      "text": "Lune"
+    },
+    {
+      "type": "time",
+      "rect": [
+        141,
+        134,
+        204,
+        36
+      ],
+      "size": 27,
+      "font": "sans",
+      "opacity": 90
+    }
+  ]
+}

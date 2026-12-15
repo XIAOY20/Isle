@@ -1,0 +1,31 @@
+#pragma code_page(65001)
+LANGUAGE 0x04, 0x02
+1 ICON "assets\\isle.ico"
+1 24 "target\\build-support\\isle.manifest"
+
+1 VERSIONINFO
+FILEVERSION ISLE_VERSION_CSV
+PRODUCTVERSION ISLE_VERSION_CSV
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "FileDescription", "岚屿 Isle\0"
+            VALUE "FileVersion", "ISLE_VERSION_TEXT\0"
+            VALUE "InternalName", "Isle\0"
+            VALUE "OriginalFilename", "Isle.exe\0"
+            VALUE "ProductName", "岚屿 Isle\0"
+            VALUE "ProductVersion", "ISLE_VERSION_TEXT\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

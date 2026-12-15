@@ -1,0 +1,43 @@
+{
+  "isleClock": 1,
+  "name": "潮汐",
+  "layers": [
+    {
+      "type": "text",
+      "rect": [
+        20,
+        56,
+        420,
+        78
+      ],
+      "size": 180,
+      "font": "岚墨.ttf",
+      "opacity": 82,
+      "text": "A"
+    },
+    {
+      "type": "weekday",
+      "rect": [
+        38,
+        8,
+        232,
+        99
+      ],
+      "size": 86,
+      "font": "script",
+      "opacity": 92
+    },
+    {
+      "type": "time",
+      "rect": [
+        229,
+        136,
+        188,
+        38
+      ],
+      "size": 30,
+      "font": "sans",
+      "opacity": 94
+    }
+  ]
+}

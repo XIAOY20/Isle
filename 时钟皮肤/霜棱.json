@@ -1,0 +1,11 @@
+{
+  "isleClock": 1,
+  "name": "霜棱",
+  "layers": [
+    {"type": "time", "rect": [4,14,452,103], "font": "霜棱.ttf", "size": 111},
+    {"type": "text", "text": "<", "rect": [92,122,50,24], "font": "霜棱.ttf", "size": 46, "color": "#EBD3AA", "opacity": 93},
+    {"type": "text", "text": ">", "rect": [318,122,50,24], "font": "霜棱.ttf", "size": 46, "color": "#EBD3AA", "opacity": 93},
+    {"type": "date", "rect": [134,119,192,30], "size": 16, "opacity": 95},
+    {"type": "stats", "rect": [0,156,460,24], "size": 13, "opacity": 78}
+  ]
+}
