@@ -1,23 +1,59 @@
-# Isle · 岚屿
+<h1 align="center">Isle · 岚屿</h1>
 
-**A lightweight Windows desktop utility with a glass dock, app launcher, desktop clock and optional taskbar styling.**
+<p align="center">
+  <strong>Keep your favorite apps close and your wallpaper in view.</strong><br>
+  A glass dock, app launcher and customizable desktop clock for Windows, built with Rust and Win32.
+</p>
 
-[Windows x64 portable preview](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable) · [简体中文](README.md) · [Build from source](CONTRIBUTING.md#build-from-source) · [Report an issue](https://github.com/XIAOY20/Isle/issues/new/choose)
+<p align="center">
+  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.4-portable/Isle-0.2.4-windows-x64-portable.zip"><strong>Download portable preview · Windows x64 ↓</strong></a> ·
+  <a href="https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable">0.2.4 notes &amp; checksum</a> ·
+  <a href="README.md">简体中文</a>
+</p>
 
-![Isle desktop and component preview](docs/images/overview.jpg)
+![Isle preview with a clock above a mountain lake and a glass dock with a cat icon on the right](docs/images/desktop.jpg)
 
-Keep your wallpaper and turn on only what you use. Isle is written in Rust with Win32 and GDI+, without a separate frontend runtime.
+Click the **cat** at the end of the dock to hide your desktop icons. Click again to bring them back. Your files stay in place and your wallpaper stays yours. This illustration uses Isle’s preview scene and sample icons. Your dock shows the apps you pin.
 
-- **Glass dock:** a pointer-following highlight, colored reflections, and independent bounce and magnification toggles.
-- **App launcher:** scan the desktop and Start menu on demand, or drag in a shortcut. Pin frequent apps and click to launch, switch, or minimize them.
-- **Desktop clock:** sits behind app windows, with optional click-through. Import fonts, clock faces, or JSON skins.
-- **A calmer desktop:** hide desktop icons without moving files, or pause the dock and clock when an app goes full screen.
-- **Optional taskbar styling:** requires separate compatible components. The dock, clock, and app launcher work without them.
+## Set up your desktop
 
-![Isle dock settings and glass preview](docs/images/dock.jpg)
+The interface is currently in Simplified Chinese. Here are the labels to look for.
 
-![Isle clock settings and skin preview](docs/images/clock.jpg)
+1. **Run the preview.** Check the [SHA-256 checksum](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable), extract the whole ZIP and open `Isle.exe` as a regular user. Isle starts in preview mode.
+2. **Pin a few apps.** In **应用库** (App Library), choose **一键扫描** to find desktop and Start menu shortcuts. Right-click an app and select **固定到快捷栏** (Pin to Dock). You can also drag in a shortcut.
+3. **Go live.** In **桌面总览** (Overview), click **启用桌面** (Enable Desktop). Closing the panel leaves Isle in the system tray. Double-click its tray icon to reopen it.
 
-For a first run, download the [Windows x64 portable preview](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable), verify the checksum and extract it, then launch `Isle.exe`. The preview is unsigned and does not bundle optional taskbar components. You can also use the [build guide](CONTRIBUTING.md#build-from-source). Old Releases ZIPs are upgrade-only. Windows 10 x64 was tested; Windows 11 x64 is a target that still needs a physical-machine smoke test. The app UI is currently Simplified Chinese. On first run, choose **启用桌面** to apply your settings; closing the panel leaves Isle in the tray.
+The preview is unsigned. It has been tested on Windows 10 x64. Windows 11 x64 still needs more testing on real hardware. See the [portable guide](docs/portable.md) for runtime requirements. Already using Isle? Follow the [upgrade guide](docs/upgrade.md) before replacing any files.
 
-Source is [GPL-3.0-only](LICENSE). See [third-party notices](THIRD-PARTY.txt), [security reporting](SECURITY.md), the [contribution guide](CONTRIBUTING.md), and the [accessibility statement](ACCESSIBILITY.md). If Isle replaces a utility you used to keep running, a Star helps others discover it.
+## A closer look
+
+| Overview | Glass dock | Desktop clock |
+| --- | --- | --- |
+| [![Desktop overview](docs/images/overview.jpg)](docs/images/overview.jpg) | [![Dock settings](docs/images/dock.jpg)](docs/images/dock.jpg) | [![Clock settings](docs/images/clock.jpg)](docs/images/clock.jpg) |
+| Toggle components independently. The library lets you remove entries in batches without uninstalling apps. Restore entries under **已移除**. | Click to launch, switch or minimize. Change the spacing, use custom icons and toggle glass or magnification. | Drag the clock into place behind app windows. Enable **锁定并穿透** to lock it and let clicks pass through. |
+
+**Switching out of a full-screen game?** Under **快捷栏** (Dock), turn off **全屏时暂停桌面组件** (Pause desktop widgets in full screen) to keep the dock and clock available on the desktop.
+
+## Pick a clock for your wallpaper
+
+![Four clock designs with waves, mountain silhouettes, layered handwriting and a crescent moon](docs/images/clocks.jpg)
+
+Open **时钟 → 导入素材** (Clock → Import) and browse to `source/时钟皮肤/精选/` inside the extracted preview. Pick **潮汐** (Tide), **山月** (Mountain Moon), **雾笺** (Mist) or **月弦** (Crescent). Keep `岚墨.ttf` beside the JSON files.
+
+To make your own, copy a [sample skin](时钟皮肤/精选), edit the text, font sizes or layer positions, then import it again. Isle also accepts fonts, clock face images and folders of digit images.
+
+<details>
+<summary><strong>Local settings, network access and optional taskbar effects</strong></summary>
+
+- Isle draws its interface with Win32 and GDI+. There is no separate frontend runtime. Blur depends on Windows settings.
+- The portable preview saves settings in `%LOCALAPPDATA%\IsleDesktop`. This build has no online update feed. Builds configured for updates query GitHub Releases and require user action to download and install.
+- Transparent and frosted taskbar styles require [separate components](THIRD-PARTY.txt) omitted from the ZIP. The dock, clock and library work independently.
+- Start menu and Search styling is off by default. Enabling it changes some Windows appearance settings. The optional icon clarity feature processes panel images locally in memory without saving or uploading them.
+
+</details>
+
+## Help shape Isle
+
+[Report an issue or suggest a feature](https://github.com/XIAOY20/Isle/issues/new/choose), or share a clock skin you designed. For display issues, include your Windows version, display scaling and steps to reproduce. Please remove personal information from screenshots. If Isle earns a place on your desktop, a **Star** helps others find it.
+
+[Build from source](CONTRIBUTING.md#build-from-source) · [Contributing](CONTRIBUTING.md) · [Accessibility](ACCESSIBILITY.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [GPL-3.0-only](LICENSE) · [Third-party notices](THIRD-PARTY.txt)
