@@ -27,6 +27,7 @@ use windows_sys::{
             },
         },
         UI::{
+            Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK},
             Controls::Dialogs::*, HiDpi::*, Input::KeyboardAndMouse::*, Shell::*,
             WindowsAndMessaging::*,
         },
@@ -49,6 +50,44 @@ const DISPLAYS: u32 = WM_APP + 14;
 const DOCK_REFRESH_TIMER: usize = 4;
 const DOCK_SETTLE_MS: u32 = 120;
 const POINTER_EXIT: u32 = 0x02a3;
+const DESKTOP_FOCUS: u32 = WM_APP + 33;
+
+unsafe extern "system" fn foreground_changed(
+    _: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32,
+) {
+    // Out-of-context events arrive on our UI thread. Recheck focus on dispatch.
+    PostThreadMessageW(
+        windows_sys::Win32::System::Threading::GetCurrentThreadId(),
+        DESKTOP_FOCUS, 0, 0,
+    );
+}
+
+// Win+D can raise the desktop over still-visible tool windows. Place a covered
+// widget immediately above Explorer, without changing focus or the topmost band.
+unsafe fn uncover_widget(widget: HWND, desktop: HWND) -> bool {
+    let mut above = GetWindow(widget, GW_HWNDPREV);
+    for _ in 0..4096 {
+        if above.is_null() {
+            break;
+        }
+        if above == desktop {
+            let prev = GetWindow(desktop, GW_HWNDPREV);
+            let anchor = if prev.is_null()
+                || GetWindowLongW(prev, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0
+            {
+                HWND_TOP
+            } else {
+                prev
+            };
+            // Only this desktop-relative move may bypass the clock's bottom guard.
+            return SetWindowPos(widget, anchor, 0, 0, 0, 0,
+                SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER
+                    | SWP_NOSENDCHANGING) != 0;
+        }
+        above = GetWindow(above, GW_HWNDPREV);
+    }
+    false
+}
 
 // Constrain only the clock. In particular, triggering a drag or restoring
 // the layered window must not raise it above a normal application.
@@ -534,6 +573,7 @@ struct Shell {
     dock_items: Vec<App>,
     dock_shell_msg: u32,
     dock_refresh_pending: bool,
+    desktop_raised: bool,
     preview: Option<(Canvas, DockPreview)>,
     hot: Option<usize>,
     glint_target: Option<f32>,
@@ -613,6 +653,7 @@ impl Shell {
                 }
             },
             dock_refresh_pending: false,
+            desktop_raised: false,
             preview: None,
             hot: None,
             glint_target: None,
@@ -971,6 +1012,20 @@ impl Shell {
             );
         }
     }
+    fn refresh_package_pins(&mut self) {
+        for pin in &mut self.v.s.pins {
+            if apps::refresh_package_pin(pin) {
+                self.v.cache.get_mut().remove(&pin.path);
+                self.v.dock_tiles.get_mut().clear();
+                self.v.dock_glass.get_mut().take();
+                for item in &mut self.v.library {
+                    if item.path.eq_ignore_ascii_case(&pin.path) {
+                        item.target.clone_from(&pin.target);
+                    }
+                }
+            }
+        }
+    }
     fn refresh_dock_apps(&mut self) -> bool {
         if !(self.active() && self.v.s.dock && self.v.s.running) {
             return false;
@@ -980,6 +1035,7 @@ impl Shell {
             return false;
         }
         self.v.live = live;
+        self.refresh_package_pins();
         let items = self.v.dock_list();
         if !self
             .dock_items
@@ -1005,6 +1061,7 @@ impl Shell {
             unsafe { SetTimer(self.main, DOCK_REFRESH_TIMER, DOCK_SETTLE_MS, None) != 0 };
     }
     fn sync_all(&mut self) {
+        self.refresh_package_pins();
         self.v.paused = self.v.s.enabled && self.v.s.pause && fullscreen();
         self.v.live = if self.active() && self.v.s.running && self.v.s.dock {
             apps::running()
@@ -1137,6 +1194,39 @@ impl Shell {
         unsafe { Shell_NotifyIconW(NIM_MODIFY, &notice) != 0 }
     }
 
+    fn sync_desktop_order(&mut self) {
+        unsafe {
+            let fg = GetForegroundWindow();
+            if fg.is_null() {
+                return;
+            }
+            let mut class = [0u16; 16];
+            let len = GetClassNameW(fg, class.as_mut_ptr(), class.len() as i32);
+            let desktop = self.active() && len == 7
+                && (class[..7].iter().copied().eq("WorkerW".encode_utf16())
+                    || class[..7].iter().copied().eq("Progman".encode_utf16()))
+                && desktop_view().is_some_and(|view| GetAncestor(view, GA_ROOT) == fg);
+            if desktop {
+                if visible(self.dock) && !self.v.s.hide && uncover_widget(self.dock, fg) {
+                    self.desktop_raised = true;
+                    self.show_dock(); // Reattach the glass backdrop below the dock.
+                }
+                if visible(self.clock) && uncover_widget(self.clock, fg) {
+                    self.desktop_raised = true;
+                }
+            } else if self.desktop_raised {
+                self.desktop_raised = false;
+                for hwnd in [self.dock, self.backdrop.window, self.clock] {
+                    if !hwnd.is_null() && visible(hwnd)
+                        && GetWindowLongW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST == 0
+                    {
+                        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0,
+                            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+                    }
+                }
+            }
+        }
+    }
     fn tick(&mut self) {
         let mut update = self.finish_scan();
         update |= self.poll_updates();
@@ -1169,6 +1259,8 @@ impl Shell {
             self.set_timer();
             update = true;
         }
+        // Explorer can reorder WorkerW just after the foreground event.
+        self.sync_desktop_order();
         let t = local();
         let stamp = (
             t.wHour,
@@ -2475,6 +2567,9 @@ impl Shell {
                     self.open();
                 }
             }
+            let hook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND,
+                null_mut(), Some(foreground_changed), 0, 0, WINEVENT_OUTOFCONTEXT);
+            self.sync_desktop_order();
             let mut msg = MSG::default();
             let mut clock = crate::dock_motion::FrameClock::new();
             let mut next = None;
@@ -2506,6 +2601,10 @@ impl Shell {
                         break;
                     }
                 }
+                if msg.message == DESKTOP_FOCUS && msg.hwnd.is_null() {
+                    self.sync_desktop_order();
+                    continue;
+                }
                 if msg.message == DISPLAYS {
                     clock = crate::dock_motion::FrameClock::new();
                 }
@@ -2513,6 +2612,9 @@ impl Shell {
                     TranslateMessage(&msg);
                     DispatchMessageW(&msg);
                 }
+            }
+            if !hook.is_null() {
+                UnhookWinEvent(hook);
             }
         }
     }
@@ -3088,6 +3190,14 @@ mod tests {
         // windows. Exercise the real procedure without showing any of them.
         unsafe {
             let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
+            // Stand in for a raised desktop using a hidden window.
+            let fg = GetForegroundWindow();
+            SetWindowPos(shell.clock, HWND_BOTTOM, 0, 0, 0, 0, flags);
+            assert!(uncover_widget(shell.clock, shell.main));
+            assert_eq!(GetWindow(shell.main, GW_HWNDPREV), shell.clock);
+            assert!(!uncover_widget(shell.clock, shell.main));
+            assert!(!visible(shell.clock));
+            assert_eq!(GetForegroundWindow(), fg);
             for requested in [HWND_TOP, HWND_TOPMOST, shell.main] {
                 assert_ne!(SetWindowPos(shell.clock, requested, 0, 0, 0, 0, flags), 0);
                 assert_eq!(

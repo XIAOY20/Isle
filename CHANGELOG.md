@@ -1,0 +1,20 @@
+# 岚屿更新记录 · Changelog
+
+## 0.2.5 · 2026-12-17
+
+## 修复了什么
+
+- **ChatGPT 图标变成文件夹**。某些商店应用更新后，旧快捷方式还指向失效的版本目录。岚屿现在会根据应用包身份查找当前程序，保留原快捷方式和自定义图标。
+- **同一个应用出现两次**。修复上述快捷方式与运行窗口匹配失败的问题，固定图标可显示运行下划线，点击可切换或最小化对应窗口。
+- **Win+D 后快捷栏和时钟消失**。修复 Windows 把桌面层提到组件前面的情况。切回应用后恢复原有层级。游戏切屏时想保留组件，请关闭「快捷栏 → 全屏时暂停桌面组件」。
+
+## 下载与升级
+
+- 首次使用或从 0.2.4 便携预览迁移，下载 **Isle-0.2.5-windows-x64-portable.zip**。退出旧版，完整解压到独立目录，运行 `Isle.exe`。如果之前开启了旧路径的自启，请先关闭旧版自启，再在新版开启。
+- 已安装且绑定更新仓库的用户，可在「检查更新」里下载，校验后点击「安装并重启」。手动升级选 **Isle-v0.2.5-windows-x64.zip**，退出岚屿后仅替换原目录中的 `岚屿.exe`。
+- 0.2.5 官方包默认自动检查正式版本，下载和安装由你确认。0.2.4 便携预览未绑定更新源，无法主动发现这次更新。
+- Windows x64，程序未签名。请核对 SHA-256。可选任务栏组件未随包分发，升级时保留原有组件和设置。
+
+## English
+
+Fixes stale folder icons and duplicate running entries for supported Windows Store shortcuts, plus the dock and clock disappearing behind the desktop after Win+D. For a first install, choose the portable ZIP. Existing installations with the update feed enabled can use Check for Updates. The 0.2.4 portable preview requires a manual upgrade.

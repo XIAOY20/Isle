@@ -247,7 +247,9 @@ fn read_url(path: &str) -> Option<Shortcut> {
 struct ShellLinkVtable {
     unknown: IUnknown_Vtbl,
     get_path: unsafe extern "system" fn(*mut c_void, *mut u16, i32, *mut c_void, u32) -> i32,
-    unused: [usize; 12], // GetIDList through SetShowCmd
+    before_args: [usize; 6], // GetIDList through SetWorkingDirectory
+    get_args: unsafe extern "system" fn(*mut c_void, *mut u16, i32) -> i32,
+    after_args: [usize; 5], // SetArguments through SetShowCmd
     get_icon: unsafe extern "system" fn(*mut c_void, *mut u16, i32, *mut i32) -> i32,
 }
 #[repr(C)]
@@ -279,6 +281,77 @@ impl Drop for Interface {
             ((*table).Release)(self.0);
         }
     }
+}
+
+// An AppsFolder shortcut launches Explorer, but its versioned icon path can
+// identify the real executable. Never run arguments or search arbitrary paths.
+fn package_hint<'a>(args: &'a str, icon: &'a str) -> Option<(&'a str, &'a str)> {
+    let (prefix, id) = args.trim().trim_matches('"').split_once('\\')?;
+    let (family, app) = id.split_once('!')?;
+    if !prefix.eq_ignore_ascii_case("shell:AppsFolder")
+        || !drive_path(icon) || ext(icon) != "exe"
+        || [family, app].iter().any(|s| s.is_empty() || !s.bytes().all(|c|
+            c.is_ascii_alphanumeric() || b"._-".contains(&c)))
+    {
+        return None;
+    }
+    let (name, publisher) = family.rsplit_once('_')?;
+    let mut parts = icon.split('\\').skip_while(|s| !s.eq_ignore_ascii_case("WindowsApps"));
+    parts.next()?;
+    let package = parts.next()?;
+    let (old_name, rest) = package.split_once('_')?;
+    let (_, old_publisher) = rest.rsplit_once('_')?;
+    if !old_name.eq_ignore_ascii_case(name) || !old_publisher.eq_ignore_ascii_case(publisher) {
+        return None;
+    }
+    let (_, tail) = icon.split_once(package)?;
+    Some((family, tail.strip_prefix('\\')?))
+}
+
+fn package_exe(args: &str, icon: &str) -> Option<String> {
+    use windows_sys::Win32::Storage::Packaging::Appx::{
+        GetPackagePathByFullName, GetPackagesByPackageFamily,
+    };
+    let (family, relative) = package_hint(args, icon)?;
+    let mut names = [null_mut(); 64];
+    let mut buffer = vec![0u16; 16384];
+    let mut count = names.len() as u32;
+    let mut length = buffer.len() as u32;
+    unsafe {
+        if GetPackagesByPackageFamily(wide(family).as_ptr(), &mut count, names.as_mut_ptr(),
+            &mut length, buffer.as_mut_ptr()) != 0 {
+            return None;
+        }
+        let mut path = vec![0u16; 32768];
+        for &name in &names[..count as usize] {
+            let mut n = path.len() as u32;
+            if GetPackagePathByFullName(name, &mut n, path.as_mut_ptr()) == 0 && n > 1 {
+                let base = String::from_utf16(&path[..n as usize - 1]).ok()?;
+                let candidate = format!(r"{base}\{relative}");
+                if local_file(&candidate) {
+                    return Some(candidate);
+                }
+            }
+        }
+    }
+    None
+}
+
+pub fn refresh_package_pin(app: &mut App) -> bool {
+    if ext(&app.path) != "lnk" || !(stem(&app.target).eq_ignore_ascii_case("explorer")
+        || app.target.to_ascii_lowercase().contains(r"\windowsapps\")) {
+        return false;
+    }
+    if let Some(link) = read_lnk(&app.path) {
+        if !link.target.eq_ignore_ascii_case(&app.target)
+            && link.target.to_ascii_lowercase().contains(r"\windowsapps\")
+            && local_file(&link.target)
+        {
+            app.target = link.target;
+            return true;
+        }
+    }
+    false
 }
 
 fn read_lnk(path: &str) -> Option<Shortcut> {
@@ -338,6 +411,16 @@ fn read_lnk(path: &str) -> Option<Shortcut> {
         ) == 0
         {
             result.icon = unpack(&buf);
+        }
+        if stem(&result.target).eq_ignore_ascii_case("explorer") && ext(&result.icon) == "exe" {
+            buf[0] = 0;
+            if (table.get_args)(link.0, buf.as_mut_ptr(), buf.len() as i32) == 0 {
+                let args = String::from_utf16_lossy(&buf[..buf.iter().position(|v| *v == 0)?]);
+                if let Some(path) = package_exe(&args, &result.icon) {
+                    result.icon = path.clone();
+                    result.target = path;
+                }
+            }
         }
         Some(result)
     }
@@ -692,6 +775,30 @@ mod tests {
         assert!(matches(&settings, &settings));
         assert!(!matches(&settings, &unrelated));
         assert!(!matches(&settings, &frame));
+    }
+
+    #[test]
+    fn package_identity_must_match_the_icon() {
+        let args = r"shell:AppsFolder\Sample.App_pub!App";
+        let icon = r"C:\Program Files\WindowsApps\Sample.App_1.2.3.4_x64__pub\app\Test.exe";
+        assert_eq!(package_hint(args, icon), Some(("Sample.App_pub", r"app\Test.exe")));
+        assert!(package_hint(args, &icon.replace("_pub", "_other")).is_none());
+        assert!(package_hint(args, &icon.replace("app\\", "..\\")).is_none());
+        assert!(package_hint(&format!("{args} /select"), icon).is_none());
+        assert!(package_hint(args, r"\\server\share\Test.exe").is_none());
+    }
+
+    #[test]
+    fn packaged_shortcut_matches_running_executable() {
+        let Ok(path) = std::env::var("ISLE_TEST_PACKAGE_LINK") else { return };
+        let target = std::env::var("ISLE_TEST_PACKAGE_EXE").unwrap();
+        let mut pin = App { path, target: r"C:\Windows\explorer.exe".into(), name: "test".into() };
+        assert!(refresh_package_pin(&mut pin));
+        assert!(matches(&pin, &running_app(target)));
+        assert!(!refresh_package_pin(&mut pin));
+        let handle = icon(&pin, 96);
+        assert!(!handle.is_null());
+        unsafe { windows_sys::Win32::UI::WindowsAndMessaging::DestroyIcon(handle); }
     }
 
     #[test]

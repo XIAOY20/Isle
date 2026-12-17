@@ -241,6 +241,10 @@ mod tests {
         let repo = "XIAOY20/Isle";
         let meta = metadata(repo, None).unwrap();
         let tag = std::env::var("ISLE_VERIFY_TAG").unwrap();
+        if let Ok(previous) = std::env::var("ISLE_VERIFY_PREVIOUS") {
+            assert_eq!(release(repo, &meta, &previous), Ok(State::Available(tag.clone())));
+            assert_eq!(release(repo, &meta, tag.trim_start_matches('v')), Ok(State::Current));
+        }
         let a = asset(repo, &tag, &meta, "0.2.0").unwrap();
         let progress = Progress {
             size: a.size,

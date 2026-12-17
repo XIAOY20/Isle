@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.4-portable/Isle-0.2.4-windows-x64-portable.zip"><strong>Download portable preview · Windows x64 ↓</strong></a> ·
-  <a href="https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable">0.2.4 notes &amp; checksum</a> ·
+  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.5/Isle-0.2.5-windows-x64-portable.zip"><strong>Download portable ZIP · Windows x64 ↓</strong></a> ·
+  <a href="https://github.com/XIAOY20/Isle/releases/tag/v0.2.5">0.2.5 notes &amp; checksum</a> ·
   <a href="README.md">简体中文</a>
 </p>
 
@@ -15,15 +15,17 @@
 
 Click the **cat** at the end of the dock to hide your desktop icons. Click again to bring them back. Your files stay in place and your wallpaper stays yours. This illustration uses Isle’s preview scene and sample icons. Your dock shows the apps you pin.
 
+**[What changed in 0.2.5](CHANGELOG.md)** · Fixed stale icons, duplicate dock entries and widgets disappearing after Win+D. The 0.2.4 portable preview requires a manual upgrade.
+
 ## Set up your desktop
 
 The interface is currently in Simplified Chinese. Here are the labels to look for.
 
-1. **Run the preview.** Check the [SHA-256 checksum](https://github.com/XIAOY20/Isle/releases/tag/v0.2.4-portable), extract the whole ZIP and open `Isle.exe` as a regular user. Isle starts in preview mode.
+1. **Run Isle.** Check the [SHA-256 checksum](https://github.com/XIAOY20/Isle/releases/tag/v0.2.5), extract the whole ZIP and open `Isle.exe` as a regular user. Isle starts in preview mode.
 2. **Pin a few apps.** In **应用库** (App Library), choose **一键扫描** to find desktop and Start menu shortcuts. Right-click an app and select **固定到快捷栏** (Pin to Dock). You can also drag in a shortcut.
 3. **Go live.** In **桌面总览** (Overview), click **启用桌面** (Enable Desktop). Closing the panel leaves Isle in the system tray. Double-click its tray icon to reopen it.
 
-The preview is unsigned. It has been tested on Windows 10 x64. Windows 11 x64 still needs more testing on real hardware. See the [portable guide](docs/portable.md) for runtime requirements. Already using Isle? Follow the [upgrade guide](docs/upgrade.md) before replacing any files.
+The binary is unsigned. It has been tested on Windows 10 x64. Windows 11 x64 still needs more testing on real hardware. See the [portable guide](docs/portable.md) for runtime requirements. Already using Isle? Follow the [upgrade guide](docs/upgrade.md) before replacing any files.
 
 ## A closer look
 
@@ -46,7 +48,7 @@ To make your own, copy a [sample skin](时钟皮肤/精选), edit the text, font
 <summary><strong>Local settings, network access and optional taskbar effects</strong></summary>
 
 - Isle draws its interface with Win32 and GDI+. There is no separate frontend runtime. Blur depends on Windows settings.
-- The portable preview saves settings in `%LOCALAPPDATA%\IsleDesktop`. This build has no online update feed. Builds configured for updates query GitHub Releases and require user action to download and install.
+- The portable build saves settings in `%LOCALAPPDATA%\IsleDesktop`. Official 0.2.5 builds check GitHub Releases by default. You control downloads and installation.
 - Transparent and frosted taskbar styles require [separate components](THIRD-PARTY.txt) omitted from the ZIP. The dock, clock and library work independently.
 - Start menu and Search styling is off by default. Enabling it changes some Windows appearance settings. The optional icon clarity feature processes panel images locally in memory without saving or uploading them.
 

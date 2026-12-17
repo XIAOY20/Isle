@@ -237,8 +237,9 @@ mod tests {
             sha(&exe).unwrap(),
             std::env::var("ISLE_HANDOFF_SHA").unwrap()
         );
-        assert_eq!(replace("v0.2.3", &exe), Err(WRONG));
-        replace("v0.2.2", &exe).unwrap();
+        let tag = std::env::var("ISLE_VERIFY_TAG").unwrap();
+        assert_eq!(replace(&format!("v{VERSION}"), &exe), Err(WRONG));
+        replace(&tag, &exe).unwrap();
     }
     #[test]
     fn failed_launch_restores_only_the_previous_program() {
