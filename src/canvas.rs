@@ -543,16 +543,19 @@ impl Canvas {
     // Tiles are already filtered to the largest display size. Fractional
     // coordinates keep small movements visible on high refresh rate screens.
     pub fn dock_tile(&self, tile: &Image, cx: f32, cy: f32, size: f32) {
+        self.dock_image(tile, cx, cy - size * 0.5, size, size);
+    }
+    pub fn dock_image(&self, tile: &Image, cx: f32, top: f32, width: f32, height: f32) {
         unsafe {
             GdipSetInterpolationMode(self.g, InterpolationModeBilinear);
             GdipSetPixelOffsetMode(self.g, PixelOffsetModeHalf);
             GdipDrawImageRect(
                 self.g,
                 tile.bmp.cast(),
-                cx - size * 0.5,
-                cy - size * 0.5,
-                size,
-                size,
+                cx - width * 0.5,
+                top,
+                width,
+                height,
             );
             GdipSetPixelOffsetMode(self.g, PixelOffsetModeDefault);
             GdipSetInterpolationMode(self.g, InterpolationModeHighQualityBicubic);

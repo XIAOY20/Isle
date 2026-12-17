@@ -136,6 +136,10 @@ pub(crate) fn home() -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("IsleDesktop"))
 }
 impl Settings {
+    pub fn water_reflection(&self) -> bool {
+        !self.liquid && self.glass == 0
+    }
+
     pub fn panel_alpha(&self, index: usize) -> u8 {
         // The native panel includes its text and icons. Never make it invisible.
         let strength = self.panel_transparency[index].clamp(0, 100);

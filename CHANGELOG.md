@@ -1,5 +1,25 @@
 # 岚屿更新记录 · Changelog
 
+## 0.2.6 · 2026-12-17
+
+### [下载安装版 · Windows x64（推荐）](https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-0.2.6-x64.msi)
+
+第一次使用，双击下载的 MSI，选择安装目录。安装完成后从开始菜单打开「岚屿」，点「启用桌面」。包含任务栏组件和四款精选时钟。已有用户请先从托盘退出旧版。
+
+[免安装便携版](https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-0.2.6-windows-x64-portable.zip) · [仅更新主程序](https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-v0.2.6-windows-x64.zip) · [校验值](https://github.com/XIAOY20/Isle/releases/download/v0.2.6/SHA256SUMS.txt)
+
+### 这次更新了什么
+
+- **水面倒影**。打开「快捷栏」，关闭「液态玻璃」，把「背景不透明度」调到 **0%**。图标下方会出现向下渐隐的倒影，随图标放大和弹跳变化。
+- **自动切换**。开启玻璃或把背景不透明度调到 1% 及以上，倒影就会隐藏。底部空间不够时，快捷栏会稍微上移，避免倒影被裁掉。
+- **完整安装包**。新增 Windows x64 MSI，可选安装路径。首页和发布页直接提供安装入口。便携版解压运行 Isle.exe，不含可选任务栏组件。
+
+已绑定更新源的用户可使用「检查更新 → 下载更新 → 安装并重启」。内置升级只替换主程序，不会补装组件。需要任务栏组件请使用 MSI。程序和安装包尚未签名，请核对 SHA-256。任务栏效果受 Windows 版本与系统设置影响。
+
+### English
+
+Use the [Windows x64 installer](https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-0.2.6-x64.msi) for the full setup. The portable ZIP omits optional taskbar components. Turn off Liquid Glass (液态玻璃) and set background opacity (背景不透明度) to 0% to see fading reflections beneath dock icons. Any opaque background or glass effect turns reflections off. The installer and app are unsigned.
+
 ## 0.2.5 · 2026-12-17
 
 ## 修复了什么

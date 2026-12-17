@@ -242,7 +242,7 @@ pub struct View {
     pub logo: Image,
     pub dock_motion: crate::dock_motion::DockMotion,
     pub preview_motion: crate::dock_motion::DockMotion,
-    pub dock_tiles: RefCell<Vec<Canvas>>,
+    pub dock_tiles: RefCell<Vec<DockTile>>,
     pub dock_glass: RefCell<Option<glass::DockGlass>>,
     pub glint: Option<f32>,
     pub motion: Option<(Action, i32, std::time::Instant)>,
@@ -1156,7 +1156,7 @@ impl View {
                 D - 32,
             );
             let off = L + (D - d.width) / 2;
-            let y = r.1 + r.3 - 37 - s.gap / 3 - d.height;
+            let y = r.1 + r.3 - 37 - (s.gap / 3).max(d.reflection_extra(s)) - d.height;
             self.strip(c, &d, (off, y), &s.pins, None, true);
         }
         c.reset();
@@ -1226,7 +1226,7 @@ impl View {
             d,
             (
                 L + (D - d.width) / 2,
-                DOCK_PREVIEW.1 + (DOCK_PREVIEW.3 - d.height) / 2 - 2,
+                DOCK_PREVIEW.1 + (DOCK_PREVIEW.3 - d.height - d.reflection_extra(&self.s)) / 2 - 2,
             ),
         )
     }
@@ -1258,7 +1258,7 @@ impl View {
             let a = Action::Pick(i);
             let rr = R(x - d.step / 2, off.1, d.step, d.height);
             if i == self.selected {
-                let y = off.1 + d.height + 5;
+                let y = off.1 + d.height + d.reflection_extra(&self.s) + 5;
                 c.lines(&[(x - 4, y + 3), (x, y), (x + 4, y + 3)], 1.8, WHITE)
             }
             if self.hover == Some(a) {
@@ -1324,7 +1324,13 @@ impl View {
         c.label(R(L + 23, 335, 125, 46), "液态玻璃", 14, WHITE);
         c.label(
             R(L + 185, 335, D - 295, 46),
-            "边缘映出图标色彩，高光随鼠标移动",
+            if self.s.liquid {
+                "边缘映出图标色彩，高光随鼠标移动"
+            } else if self.s.water_reflection() {
+                "水面倒影已开启"
+            } else {
+                "将背景不透明度调至 0% 即可显示水面倒影"
+            },
             13,
             SOFT,
         );
@@ -1841,10 +1847,10 @@ impl View {
             }
         }
     }
-    fn tiles(&self, apps: &[App], size: i32) -> Vec<Canvas> {
+    fn tiles(&self, apps: &[App], size: i32) -> Vec<DockTile> {
         (0..=apps.len())
             .map(|i| {
-                let tile = Canvas::new(size, size, 1.);
+                let mut tile = Canvas::new(size, size, 1.);
                 let bounds = R(0, 0, size, size);
                 if i == 0 {
                     self.library_icon(&tile, bounds)
@@ -1852,7 +1858,8 @@ impl View {
                     self.icon(&tile, &apps[i - 1], bounds)
                 }
                 tile.finish();
-                tile
+                let reflection = self.s.water_reflection().then(|| water_image(&mut tile.img));
+                DockTile { tile, reflection }
             })
             .collect()
     }
@@ -1917,17 +1924,23 @@ impl View {
             c.fill(b, h / 2, alpha(tone, opacity * 255 / 100));
             c.stroke(b, h / 2, alpha(WHITE, (opacity * 3 / 4 + 28).min(118)));
         }
+        let static_preview = preview && (self.page != 1 || self.dialog.is_some());
+        if static_preview && self.s.water_reflection() {
+            let tiles = self.tiles(apps, d.tile_size(c.scale));
+            d.draw_tiles(c, (x, y), &tiles, &Default::default(), true);
+        }
         if !preview {
             let mut tiles = self.dock_tiles.borrow_mut();
             let tile_size = d.tile_size(c.scale);
-            if tiles.len() != apps.len() + 1 || tiles[0].img.w != tile_size {
+            if tiles.len() != apps.len() + 1 || tiles[0].tile.img.w != tile_size
+                || tiles[0].reflection.is_some() != self.s.water_reflection() {
                 *tiles = self.tiles(apps, tile_size);
             }
             d.draw_tiles(c, (x, y), &tiles, &self.dock_motion, false);
         }
         for i in 0..=apps.len() {
             let cx = x + d.slot(i);
-            if preview && (self.page != 1 || self.dialog.is_some()) {
+            if static_preview && !self.s.water_reflection() {
                 let r = R(cx - d.size / 2, y + pad, d.size, d.size);
                 if i == 0 {
                     self.library_icon(c, r);
@@ -1995,6 +2008,37 @@ pub fn time_string(t: SYSTEMTIME, twelve: bool, sec: bool) -> String {
     }
     res
 }
+pub struct DockTile {
+    tile: Canvas,
+    reflection: Option<Image>,
+}
+
+// Cache the reflected lower portion of the icon. DIB pixels are premultiplied,
+// so the fade must attenuate all four channels, including transparent edges.
+fn water_image(icon: &mut Image) -> Image {
+    let n = icon.w as usize;
+    let rows = (n / 2).max(2);
+    let mut image = Image::new(icon.w, rows as i32);
+    let src = icon.pixels();
+    for (y, row) in image.pixels().chunks_exact_mut(n).enumerate() {
+        let t = y as f32 / (rows - 1) as f32;
+        let wave = (t * 27.).sin() + 0.45 * (t * 53.).sin();
+        let dx = (wave * t * n as f32 * 0.035).round() as isize;
+        let sy = n - 1 - (t * (n - 1) as f32 * 0.70).round() as usize;
+        let alpha = (110. * (1. - t).powi(2) * (1. + 0.09 * wave)) as u32;
+        for (x, pixel) in row.iter_mut().enumerate() {
+            let sx = x as isize + dx;
+            if (0..n as isize).contains(&sx) {
+                let p = src[sy * n + sx as usize];
+                let rb = ((p & 0x00ff00ff) * alpha >> 8) & 0x00ff00ff;
+                let ag = (((p >> 8) & 0x00ff00ff) * alpha) & 0xff00ff00;
+                *pixel = rb | ag;
+            }
+        }
+    }
+    image
+}
+
 // A settings redraw replaces the snapshot. Between redraws only the strip
 // underneath the icons needs restoring, even with glass enabled.
 pub struct DockPreview {
@@ -2002,7 +2046,7 @@ pub struct DockPreview {
     pixels: Vec<Color>,
     d: DockLayout,
     off: (i32, i32),
-    tiles: Vec<Canvas>,
+    tiles: Vec<DockTile>,
 }
 impl DockPreview {
     pub fn draw(&self, c: &mut Canvas, motion: &crate::dock_motion::DockMotion) {
@@ -2026,6 +2070,13 @@ pub struct DockLayout {
     pub pad: i32,
 }
 impl DockLayout {
+    pub fn reflection_extra(&self, s: &Settings) -> i32 {
+        if s.water_reflection() {
+            (self.size + 1) / 2 + 3 - self.pad
+        } else {
+            0
+        }
+    }
     fn tile_size(&self, scale: f32) -> i32 {
         (self.size as f32 * 1.28 * scale).ceil() as i32
     }
@@ -2033,7 +2084,7 @@ impl DockLayout {
         &self,
         c: &Canvas,
         (x, y): (i32, i32),
-        tiles: &[Canvas],
+        tiles: &[DockTile],
         motion: &crate::dock_motion::DockMotion,
         preview: bool,
     ) {
@@ -2050,7 +2101,14 @@ impl DockLayout {
             let pose = motion.pose(i, now);
             let grow = pose.zoom * growth;
             let cy = (y + self.height / 2) as f32 - pose.lift * travel - grow * 0.5;
-            c.dock_tile(&tile.img, (x + self.slot(i)) as f32, cy, size + grow);
+            let cx = (x + self.slot(i)) as f32;
+            if let Some(reflection) = &tile.reflection {
+                let lift = (pose.lift * travel).max(0.).min(size * 0.5);
+                let surface = (y + self.pad + self.size + 2) as f32;
+                c.dock_image(reflection, cx, surface + lift * 0.6,
+                    size + grow, size * 0.5 - lift * 0.6);
+            }
+            c.dock_tile(&tile.tile.img, cx, cy, size + grow);
         }
     }
     fn custom(size: i32, spacing: i32, n: i32) -> Self {
@@ -2098,6 +2156,40 @@ impl DockLayout {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn water_only_on_fully_clear_dock() {
+        let _graphics = Graphics::init();
+        let mut v = View::new(Settings::first(), Image::new(1, 1));
+        let mut icon = Image::new(48, 48);
+        icon.pixels().fill(0xff0000ff);
+        icon.pixels()[47*48..].fill(0xffff0000);
+        let mut mirror = water_image(&mut icon);
+        assert_eq!(mirror.pixels()[0], 0x6d6d0000);
+        assert_eq!(*mirror.pixels().last().unwrap(), 0);
+        for dpi in [0.75, 1., 1.25, 2.] {
+            for size in [28, 46, 72] {
+                let d = DockLayout::fit(size, 10, 2, 900);
+                for (liquid, glass, reflected) in [
+                    (true, 0, false), (false, 0, true), (false, 1, false),
+                    (false, 100, false), (false, 0, true), (true, 42, false),
+                ] {
+                    v.s.liquid = liquid;
+                    v.s.glass = glass;
+                    let extra = d.reflection_extra(&v.s);
+                    assert_eq!(extra > 0, reflected);
+                    let mut c = Canvas::new(d.width, d.height + extra + 4, dpi);
+                    v.strip(&c, &d, (0, 0), &v.s.pins, None, false);
+                    c.finish();
+                    let width = c.img.w as usize;
+                    let tail = ((d.height + 1) as f32 * dpi).ceil() as usize * width;
+                    assert_eq!(v.dock_tiles.borrow()[1].reflection.is_some(), reflected);
+                    let pixels = c.img.pixels();
+                    assert_eq!(pixels[tail..].iter().any(|p| *p >> 24 > 0), reflected);
+                    assert!(pixels[pixels.len()-width..].iter().all(|p| *p == 0));
+                }
+            }
+        }
+    }
     #[test]
     fn login_modes_keep_switch_visible() {
         let _graphics = Graphics::init();

@@ -911,13 +911,15 @@ impl Shell {
         }
         let d = self.dock_layout();
         let top = 51 + d.clearance(&self.v.s);
-        let c = Canvas::new(d.width + 8, d.height + top + 4, self.dpi);
+        let extra = d.reflection_extra(&self.v.s);
+        let c = Canvas::new(d.width + 8, d.height + top + 4 + extra, self.dpi);
         c.fill(R(4, top, d.width, d.height), d.height / 2, 0x01000000);
         self.v
             .strip(&c, &d, (4, top), &self.dock_items, self.hot, false);
         c.finish();
         let x = self.area.left + (self.area.right - self.area.left - c.img.w) / 2;
-        let y = self.area.bottom - c.img.h - (self.v.s.gap as f32 * self.dpi) as i32;
+        let gap = (self.v.s.gap - extra).max(0);
+        let y = self.area.bottom - c.img.h - (gap as f32 * self.dpi) as i32;
         if !self.v.s.liquid {
             self.backdrop.hide();
         }
