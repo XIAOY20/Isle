@@ -93,6 +93,7 @@ pub enum Key {
     KeepNeutral,
     ClearIcons,
     Liquid,
+    Reflection,
     Zoom,
     HoverBounce,
     ClickBounce,
@@ -147,6 +148,9 @@ impl Slide {
             Self::PanelTransparency(i) => &mut s.panel_transparency[i],
             Self::Tint => &mut s.tint,
         } = v.clamp(lo, hi);
+        if self == Self::Glass && s.glass > 0 {
+            s.reflection = false;
+        }
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -846,6 +850,8 @@ impl View {
         } else {
             (
                 match self.page {
+                    1 if target == Some(Action::Toggle(Key::Hide)) => "鼠标离开后收起快捷栏，靠近屏幕底部中央时再次显示。",
+                    1 if target == Some(Action::Toggle(Key::Reflection)) => "开启倒影会关闭液态玻璃，并将背景不透明度调至 0%。",
                     1 if self.s.pins.iter().all(apps::is_desktop_toggle) => "点「添加应用」固定常用程序，也可以在应用库中点「一键扫描」。",
                     1 => "选中上方图标后可更换图片，也可以把 PNG、JPG 或 ICO 拖到对应图标上。",
                     2 if self.s.clock_transparency == 100 => "时钟已完全透明。向左拖动「时钟透明度」即可重新显示。",
@@ -1231,7 +1237,11 @@ impl View {
         )
     }
     fn dock_page(&mut self, c: &Canvas) {
-        if !self.s.pins.iter().any(apps::is_desktop_toggle) && self.s.pins.len() < MAX_PINS {
+        let add_desktop = !self.s.pins.iter().any(apps::is_desktop_toggle) && self.s.pins.len() < MAX_PINS;
+        let end = L + D - if add_desktop { 459 } else { 310 };
+        c.label(R(end - 122, 47, 76, 46), "自动隐藏", 14, SOFT);
+        self.switch(c, end - 44, 58, Key::Hide, self.s.hide);
+        if add_desktop {
             self.button(
                 c,
                 R(L + D - 435, 52, 137, 36),
@@ -1327,9 +1337,9 @@ impl View {
             if self.s.liquid {
                 "边缘映出图标色彩，高光随鼠标移动"
             } else if self.s.water_reflection() {
-                "水面倒影已开启"
+                "开启液态玻璃将关闭水面倒影"
             } else {
-                "将背景不透明度调至 0% 即可显示水面倒影"
+                "开启后，玻璃边缘会映出图标色彩"
             },
             13,
             SOFT,
@@ -1345,7 +1355,7 @@ impl View {
             ("悬停轻弹", Key::HoverBounce, self.s.hover_bounce),
             ("点击弹跳", Key::ClickBounce, self.s.click_bounce),
             ("点击放大", Key::Zoom, self.s.zoom),
-            ("自动隐藏", Key::Hide, self.s.hide),
+            ("水面倒影", Key::Reflection, self.s.reflection),
             ("显示运行中的应用", Key::Running, self.s.running),
             ("全屏时暂停桌面组件", Key::Pause, self.s.pause),
         ];
@@ -2160,6 +2170,7 @@ mod tests {
     fn water_only_on_fully_clear_dock() {
         let _graphics = Graphics::init();
         let mut v = View::new(Settings::first(), Image::new(1, 1));
+        v.s.reflection = true;
         let mut icon = Image::new(48, 48);
         icon.pixels().fill(0xff0000ff);
         icon.pixels()[47*48..].fill(0xffff0000);
@@ -2187,6 +2198,14 @@ mod tests {
                     assert_eq!(pixels[tail..].iter().any(|p| *p >> 24 > 0), reflected);
                     assert!(pixels[pixels.len()-width..].iter().all(|p| *p == 0));
                 }
+                v.s.liquid = false;
+                v.s.glass = 0;
+                v.s.reflection = false;
+                assert_eq!(d.reflection_extra(&v.s), 0);
+                let c = Canvas::new(d.width, d.height + 4, dpi);
+                v.strip(&c, &d, (0, 0), &v.s.pins, None, false);
+                assert!(v.dock_tiles.borrow()[1].reflection.is_none());
+                v.s.reflection = true;
             }
         }
     }

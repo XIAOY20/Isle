@@ -16,7 +16,7 @@
 
 Click the **cat** at the end of the dock to hide your desktop icons. Click again to bring them back. Your files stay in place and your wallpaper stays yours. This illustration uses Isle’s preview scene and sample icons. Your dock shows the apps you pin.
 
-**[New in 0.2.6](CHANGELOG.md)** · Full MSI installer and water reflections. Under 快捷栏 (Dock), turn off 液态玻璃 (Liquid Glass) and set 背景不透明度 (background opacity) to 0%.
+**[New in 0.2.6](CHANGELOG.md)** · Full MSI installer and water reflections. Under 快捷栏 (Dock), enable 水面倒影 (Water Reflection) to make the background fully transparent automatically.
 
 ## Set up your desktop
 

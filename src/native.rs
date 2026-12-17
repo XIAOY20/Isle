@@ -1705,6 +1705,7 @@ impl Shell {
                     Key::Bar => &mut s.bar,
                     Key::Clock => &mut s.clock,
                     Key::Liquid => &mut s.liquid,
+                    Key::Reflection => &mut s.reflection,
                     Key::Zoom => &mut s.zoom,
                     Key::HoverBounce => &mut s.hover_bounce,
                     Key::ClickBounce => &mut s.click_bounce,
@@ -1719,6 +1720,12 @@ impl Shell {
                     Key::Pause => &mut s.pause,
                 };
                 *b = !*b;
+                if k == Key::Reflection && s.reflection {
+                    s.liquid = false;
+                    s.glass = 0;
+                } else if k == Key::Liquid && s.liquid {
+                    s.reflection = false;
+                }
                 persist = true
             }
             Action::Theme(n) => {
@@ -2822,6 +2829,22 @@ mod tests {
             Action::Toggle(Key::ClickBounce)
         );
         assert_eq!(shell.v.hit(956, 561).unwrap().1, Action::Toggle(Key::Zoom));
+        assert_eq!(shell.v.hit(437, 600).unwrap().1, Action::Toggle(Key::Reflection));
+        assert_eq!(shell.v.hit(670, 70).unwrap().1, Action::Toggle(Key::Hide));
+        let background = shell.v.s.glass;
+        let hide = shell.v.s.hide;
+        shell.apply(Action::Toggle(Key::Reflection));
+        assert!(shell.v.s.water_reflection());
+        assert_eq!(hide, shell.v.s.hide);
+        shell.apply(Action::Toggle(Key::Reflection));
+        assert!(!shell.v.s.reflection && !shell.v.s.liquid && shell.v.s.glass == 0);
+        shell.apply(Action::Toggle(Key::Reflection));
+        Slide::Glass.set(&mut shell.v.s, 1);
+        assert!(!shell.v.s.reflection);
+        shell.apply(Action::Toggle(Key::Reflection));
+        shell.apply(Action::Toggle(Key::Liquid));
+        assert!(shell.v.s.liquid && !shell.v.s.reflection);
+        Slide::Glass.set(&mut shell.v.s, background);
         let zoom = shell.v.s.zoom;
         for key in [Key::HoverBounce, Key::ClickBounce] {
             shell.apply(Action::Toggle(key));

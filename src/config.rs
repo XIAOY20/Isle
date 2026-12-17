@@ -53,6 +53,7 @@ pub struct Settings {
     pub spacing: i32,
     pub glass: i32,
     pub liquid: bool,
+    pub reflection: bool,
     pub gap: i32,
     pub zoom: bool,
     pub hover_bounce: bool,
@@ -101,6 +102,7 @@ impl Default for Settings {
             spacing: 11,
             glass: 42,
             liquid: true,
+            reflection: false,
             gap: 12,
             zoom: true,
             hover_bounce: true,
@@ -137,7 +139,7 @@ pub(crate) fn home() -> Option<PathBuf> {
 }
 impl Settings {
     pub fn water_reflection(&self) -> bool {
-        !self.liquid && self.glass == 0
+        self.reflection && !self.liquid && self.glass == 0
     }
 
     pub fn panel_alpha(&self, index: usize) -> u8 {
@@ -193,7 +195,7 @@ impl Settings {
         if self.clock_transparency != 0 {
             v["clock_transparency"] = json!(self.clock_transparency);
         }
-        fields!(hover_bounce, click_bounce);
+        fields!(hover_bounce, click_bounce, reflection);
         v
     }
     fn decode(v: Value) -> Option<Self> {
@@ -262,6 +264,7 @@ impl Settings {
         }
         // A legacy zero-opacity dock intentionally has no background.
         s.liquid = v["liquid"].as_bool().unwrap_or(s.glass > 0);
+        s.reflection = !s.liquid && s.glass == 0 && v["reflection"].as_bool().unwrap_or(true);
         for p in v["pins"].as_array()?.iter().take(MAX_PINS) {
             let path = p["path"].as_str()?;
             if apps::desktop_alias(path) {
@@ -361,6 +364,17 @@ impl Settings {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn reflection_preference_survives_restart_and_respects_opaque_backgrounds() {
+        let mut s = Settings::decode(json!({"version":1,"pins":[],"glass":0,"liquid":false})).unwrap();
+        assert!(s.water_reflection());
+        s.reflection = false;
+        assert!(!Settings::decode(s.encode()).unwrap().water_reflection());
+        s.reflection = true;
+        assert!(Settings::decode(s.encode()).unwrap().water_reflection());
+        s.liquid = true;
+        assert!(!Settings::decode(s.encode()).unwrap().reflection);
+    }
     use super::*;
     #[test]
     fn panel_material_is_independent_and_bounded() {
