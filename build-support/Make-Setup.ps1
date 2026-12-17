@@ -118,6 +118,9 @@ Add-IsleTable Registry 'Registry Root Key Name Value Component_' 's72 i2 l255 L2
     'InstallFolder~1~Software\IsleDesktop\Installer~Folder~[INSTALLDIR]~Core'
 )
 # Restore the chosen directory during maintenance, before Windows costs the files.
+# Newer MSI engines query Signature during registry-directory AppSearch.
+# Keep it empty: IslePath denotes a directory, not a file.
+Add-IsleTable Signature 'Signature FileName MinVersion MaxVersion MinSize MaxSize MinDate MaxDate Languages' 's72 s255 S20 S20 I4 I4 I4 I4 S255' Signature @()
 Add-IsleTable RegLocator 'Signature_ Root Key Name Type' 's72 i2 s255 S255 I2' Signature_ @(
     'IslePath~1~Software\IsleDesktop\Installer~Folder~18'
 )
@@ -214,5 +217,9 @@ Invoke-InstallerMember $view 'Execute'
 Invoke-InstallerMember $view 'Close'
 Write-IsleStream 'Icon' 'Name' 'Isle.ico' "$root\assets\isle.ico"
 Write-IsleStream '_Streams' 'Name' 'Isle.cab' "$work\Isle.cab"
+$signatureCheck = Invoke-InstallerMember $db 'OpenView' @('SELECT `Signature` FROM `Signature`')
+Invoke-InstallerMember $signatureCheck 'Execute'
+if (Invoke-InstallerMember $signatureCheck 'Fetch') { throw 'Directory-only AppSearch requires an empty Signature table' }
+Invoke-InstallerMember $signatureCheck 'Close'
 Invoke-InstallerMember $db 'Commit'
 Write-Host $msi
