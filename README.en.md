@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-0.2.6-x64.msi"><strong>Download installer · Windows x64 ↓</strong></a> ·
-  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-0.2.6-windows-x64-portable.zip">Portable ZIP</a> ·
-  <a href="https://github.com/XIAOY20/Isle/releases/tag/v0.2.6">0.2.6 notes &amp; checksum</a> ·
+  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.7/Isle-0.2.7-windows-x64-setup.exe"><strong>Download installer · Windows x64 ↓</strong></a> ·
+  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.7/Isle-0.2.7-windows-x64-portable.zip">Portable ZIP</a> ·
+  <a href="https://github.com/XIAOY20/Isle/releases/tag/v0.2.7">0.2.7 notes &amp; checksum</a> ·
   <a href="README.md">简体中文</a>
 </p>
 
@@ -16,13 +16,13 @@
 
 Click the **cat** at the end of the dock to hide your desktop icons. Click again to bring them back. Your files stay in place and your wallpaper stays yours. This illustration uses Isle’s preview scene and sample icons. Your dock shows the apps you pin.
 
-**[New in 0.2.6](CHANGELOG.md)** · Full MSI installer and water reflections. Under 快捷栏 (Dock), enable 水面倒影 (Water Reflection) to make the background fully transparent automatically.
+**[New in 0.2.7](CHANGELOG.md)** · New EXE installer and restored monochrome Isle branding. Under 快捷栏 (Dock), enable 水面倒影 (Water Reflection) to make the background fully transparent automatically.
 
 ## Set up your desktop
 
 The interface is currently in Simplified Chinese. Here are the labels to look for.
 
-1. **Install Isle.** Verify the [checksum](https://github.com/XIAOY20/Isle/releases/tag/v0.2.6), run the MSI, choose a folder and open 岚屿 from Start. For the portable ZIP, extract all files and open `Isle.exe`.
+1. **Install Isle.** Verify the [checksum](https://github.com/XIAOY20/Isle/releases/tag/v0.2.7), run the EXE installer, choose a folder and open 岚屿 from Start. For the portable ZIP, extract all files and open `Isle.exe`.
 2. **Pin a few apps.** In **应用库** (App Library), choose **一键扫描** to find desktop and Start menu shortcuts. Right-click an app and select **固定到快捷栏** (Pin to Dock). You can also drag in a shortcut.
 3. **Go live.** In **桌面总览** (Overview), click **启用桌面** (Enable Desktop). Closing the panel leaves Isle in the system tray. Double-click its tray icon to reopen it.
 
@@ -49,8 +49,8 @@ To make your own, copy a [sample skin](时钟皮肤/精选), edit the text, font
 <summary><strong>Local settings, network access and optional taskbar effects</strong></summary>
 
 - Isle draws its interface with Win32 and GDI+. There is no separate frontend runtime. Blur depends on Windows settings.
-- The portable build saves settings in `%LOCALAPPDATA%\IsleDesktop`. Official 0.2.6 builds check GitHub Releases by default. You control downloads and installation.
-- Transparent and frosted taskbar styles require [separate components](THIRD-PARTY.txt) included in the MSI and omitted from the ZIP. The dock, clock and library work independently.
+- The portable build saves settings in `%LOCALAPPDATA%\IsleDesktop`. Official 0.2.7 builds check GitHub Releases by default. You control downloads and installation.
+- Transparent and frosted taskbar styles require [separate components](THIRD-PARTY.txt) included in the full EXE installer and omitted from the ZIP. The dock, clock and library work independently.
 - Start menu and Search styling is off by default. Enabling it changes some Windows appearance settings. The optional icon clarity feature processes panel images locally in memory without saving or uploading them.
 
 </details>

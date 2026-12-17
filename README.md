@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-0.2.6-x64.msi"><strong>下载安装版 · Windows x64（推荐）↓</strong></a> ·
-  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.6/Isle-0.2.6-windows-x64-portable.zip">便携版</a>　·　
-  <a href="https://github.com/XIAOY20/Isle/releases/tag/v0.2.6">0.2.6 说明与校验值</a>　·　
+  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.7/Isle-0.2.7-windows-x64-setup.exe"><strong>下载安装版 · Windows x64（推荐）↓</strong></a> ·
+  <a href="https://github.com/XIAOY20/Isle/releases/download/v0.2.7/Isle-0.2.7-windows-x64-portable.zip">便携版</a>　·　
+  <a href="https://github.com/XIAOY20/Isle/releases/tag/v0.2.7">0.2.7 说明与校验值</a>　·　
   <a href="README.en.md">English</a>
 </p>
 
@@ -16,11 +16,11 @@
 
 点一下右边的**小猫**，桌面图标就收起来了。再点一下，文件和快捷方式都在原位。岚屿不会移动文件，也不会更换你的壁纸。上图用岚屿的预览场景和示例图标绘制，你可以换成自己的应用。
 
-**[0.2.6 更新记录](CHANGELOG.md)**　新增水面倒影和完整安装包。在「快捷栏」开启「水面倒影」，背景会自动变为全透明。
+**[0.2.7 更新记录](CHANGELOG.md)**　换用中文 EXE 安装器，并恢复原来的灰白品牌标志。在「快捷栏」开启「水面倒影」，背景会自动变为全透明。
 
 ## 从一张干净的桌面开始
 
-1. **安装并打开**　下载上方 MSI，核对[校验值](https://github.com/XIAOY20/Isle/releases/tag/v0.2.6)，双击后选择安装目录。从开始菜单打开「岚屿」。选便携版则解压整个 ZIP，运行 `Isle.exe`。
+1. **安装并打开**　下载上方 EXE 安装器，核对[校验值](https://github.com/XIAOY20/Isle/releases/tag/v0.2.7)，双击后选择安装目录。从开始菜单打开「岚屿」。选便携版则解压整个 ZIP，运行 `Isle.exe`。
 2. **选好应用**　进入「应用库 → 一键扫描」，在找到的应用上右键，选择「固定到快捷栏」。也可以直接拖入快捷方式。
 3. **启用桌面**　在「桌面总览」点击「启用桌面」。关掉设置窗口后岚屿留在托盘，双击托盘图标可再次打开。
 
@@ -47,8 +47,8 @@
 <summary><strong>设置、联网与可选任务栏效果</strong></summary>
 
 - 岚屿使用 Win32 和 GDI+ 绘制界面，无需另装前端框架。玻璃模糊效果因系统设置而异。
-- 便携版免安装，设置保存在 `%LOCALAPPDATA%\IsleDesktop`。官方 0.2.6 版本默认检查 GitHub 正式发布，下载和替换需要用户操作。
-- 透明或磨砂任务栏需要[单独的兼容组件](THIRD-PARTY.txt)，MSI 已包含，便携包未附带。快捷栏、应用库和时钟可独立使用。
+- 便携版免安装，设置保存在 `%LOCALAPPDATA%\IsleDesktop`。官方 0.2.7 版本默认检查 GitHub 正式发布，下载和替换需要用户操作。
+- 透明或磨砂任务栏需要[单独的兼容组件](THIRD-PARTY.txt)，完整 EXE 安装版已包含，便携包未附带。快捷栏、应用库和时钟可独立使用。
 - 开始菜单与搜索样式默认关闭。开启后会调整部分 Windows 外观设置。「保持图标清晰」只在本机内存里处理相应面板画面，不保存、不上传。
 
 </details>

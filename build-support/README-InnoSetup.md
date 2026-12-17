@@ -1,0 +1,1 @@
+使用签名有效的 Inno Setup 6.6+。先运行 build-support/Prepare-Setup.ps1 准备应用、固定版本的任务栏组件和对应源码，再运行 build-support/Build-InnoSetup.ps1 -Compiler <ISCC.exe>。构建器固定官方简中翻译版本及 SHA-256。EXE 不嵌入历史 MSI；标准安装检测旧 MSI 时停止。独立试用只允许空目录，不创建卸载注册项或快捷方式，也不自动启动。任务栏二进制校验见 THIRD-PARTY.txt；将固定版本 ExplorerHooks.dll 和 ExplorerTAP.dll 放在仓库根目录。发布前用 Win10/11 验证安装、卸载、任务栏和配置保留。
